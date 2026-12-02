@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: find-ship
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AIS_PROVIDER
+        value: demo
+      - key: AIS_INGEST_TOKEN
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: findship-db
+          property: connectionString
+
+databases:
+  - name: findship-db
+    plan: basic-256mb
+    region: singapore
+    databaseName: findship
+    user: findship

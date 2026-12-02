@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: findship
+      POSTGRES_USER: findship
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - findship_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U findship -d findship"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://findship:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/findship
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_ENV: production
+      AIS_PROVIDER: ${AIS_PROVIDER:-demo}
+      AISHUB_API_KEY: ${AISHUB_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  findship_db:
