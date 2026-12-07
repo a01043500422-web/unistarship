@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.unistarship.twa",
+        "sha256_cert_fingerprints": ["77:6F:9C:92:3D:6C:96:57:2D:3E:73:58:68:79:59:1C:A5:F6:78:EC:2B:A4:8E:CB:CC:18:87:E3:EE:45:06:2B"]
+      }
+    }]

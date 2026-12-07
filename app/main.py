@@ -322,3 +322,6 @@ def service_worker():
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy_policy():
     return """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNISTAR SHIP 개인정보 처리방침</title><style>body{font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#172b3a}</style></head><body><h1>UNISTAR SHIP 개인정보 처리방침 및 면책 안내</h1><p>본 애플리케이션(UNISTAR SHIP)은 팀 단위 선박 및 Fleet 관리 목적으로 운영됩니다.</p><h3>1. 수집하는 개인정보 항목</h3><p>회원 가입 및 팀원 계정 관리를 위해 이메일 주소와 암호화된 비밀번호를 수집·보관합니다.</p><h3>2. 개인정보의 보유 및 파기</h3><p>수집된 계정 정보는 서비스 이용 기간 동안 안전하게 암호화되어 보관되며, 계정 삭제 요청 시 지체 없이 파기됩니다.</p><h3>3. 항해 및 안전 관련 면책 조항</h3><p>본 서비스에 표시되는 선박 위치 정보는 데이터 수신 환경에 따라 지연되거나 오차가 발생할 수 있으므로, 실제 항해, 충돌 회피, 인명 안전 판단 목적으로 사용할 수 없습니다.</p></body></html>"""
+@app.get("/.well-known/assetlinks.json")
+def assetlinks():
+    return FileResponse(os.path.join(APP_DIR, "static", "assetlinks.json"), media_type="application/json")
