@@ -294,3 +294,31 @@ def ingest_ais(batch: AISIngestBatch, x_ingest_token: str = Header(default=""), 
         inserted += 1
     db.commit()
     return {"accepted": inserted, "source": "ais", "note": "수신된 위치는 제공자의 품질·지연·권한 조건을 따릅니다."}
+
+
+from fastapi.responses import HTMLResponse
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+@app.post("/api/auth/change-password")
+def change_password(data: ChangePasswordIn, user: User = Depends(current_user), db: Session = Depends(db_session)):
+    if not password_hash.verify(data.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="현재 비밀번호가 일치하지 않습니다.")
+    user.password_hash = password_hash.hash(data.new_password)
+    db.add(user)
+    db.commit()
+    return {"status": "ok", "message": "비밀번호가 성공적으로 변경되었습니다."}
+
+@app.get("/manifest.json")
+def manifest():
+    return FileResponse(os.path.join(APP_DIR, "static", "manifest.json"), media_type="application/manifest+json")
+
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(os.path.join(APP_DIR, "static", "sw.js"), media_type="application/javascript")
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_policy():
+    return """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNISTAR SHIP 개인정보 처리방침</title><style>body{font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#172b3a}</style></head><body><h1>UNISTAR SHIP 개인정보 처리방침 및 면책 안내</h1><p>본 애플리케이션(UNISTAR SHIP)은 팀 단위 선박 및 Fleet 관리 목적으로 운영됩니다.</p><h3>1. 수집하는 개인정보 항목</h3><p>회원 가입 및 팀원 계정 관리를 위해 이메일 주소와 암호화된 비밀번호를 수집·보관합니다.</p><h3>2. 개인정보의 보유 및 파기</h3><p>수집된 계정 정보는 서비스 이용 기간 동안 안전하게 암호화되어 보관되며, 계정 삭제 요청 시 지체 없이 파기됩니다.</p><h3>3. 항해 및 안전 관련 면책 조항</h3><p>본 서비스에 표시되는 선박 위치 정보는 데이터 수신 환경에 따라 지연되거나 오차가 발생할 수 있으므로, 실제 항해, 충돌 회피, 인명 안전 판단 목적으로 사용할 수 없습니다.</p></body></html>"""

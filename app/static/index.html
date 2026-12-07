@@ -1,4 +1,8 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find Ship | Fleet</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNISTAR SHIP | Fleet</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#12334b">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
 :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b3a;background:#f2f6f9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1440px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand{font-size:24px;font-weight:850;color:#12334b}.sub{color:#65798a;font-size:12px}.layout{display:grid;grid-template-columns:330px 1fr;gap:14px}.card{background:white;border:1px solid #dce6ed;border-radius:14px;padding:15px;box-shadow:0 3px 14px #17334b08}.stack{display:grid;gap:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:#edf4f8;border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}.muted{color:#718494;font-size:12px}input,button{font:inherit}input{padding:10px;border:1px solid #d4e0e8;border-radius:8px;width:100%;margin:7px 0}button{border:0;border-radius:8px;padding:9px 12px;background:#126b9b;color:white;cursor:pointer}button.secondary{background:#eaf1f5;color:#29475b}button.danger{background:#fff0ed;color:#b43d2a}.vessel{width:100%;text-align:left;background:#fff;color:#193448;border:1px solid #e1e9ef;margin-top:7px}.vessel.active{border-color:#1681ba;background:#eff8fd}.vessel small{display:block;color:#718494;margin-top:4px}.tag{font-size:11px;background:#e9f3f7;border-radius:20px;padding:4px 8px;color:#356078}#map{height:540px;border-radius:12px;z-index:1}.detailgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.detail{background:#f0f5f8;border-radius:9px;padding:10px;min-width:0}.detail small{display:block;color:#708292}.detail b{display:block;margin-top:4px;overflow-wrap:anywhere}.hidden{display:none!important}.notice{padding:10px;border-radius:9px;background:#fff7e6;color:#76571a;font-size:12px;line-height:1.5}.error{color:#b43d2a;font-size:12px}.ok{color:#18734c;font-size:12px}#auth{max-width:430px;margin:7vh auto}.foot{font-size:11px;color:#708292;margin-top:12px}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{margin-top:8px}#map{height:390px}.detailgrid{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.top{align-items:flex-start}}
 </style></head><body><div class="wrap"><header class="top"><div><div class="brand">🚢 FIND SHIP</div><div class="sub">TEAM FLEET · ASIA MARITIME TRACKING</div></div><div id="userbar" class="hidden"><span id="who" class="tag"></span> <button id="logout" class="secondary">로그아웃</button></div></header>
 <section id="auth" class="card stack"><h2 style="margin:0">팀 계정 시작하기</h2><div class="muted">최초 가입은 팀 관리자 계정을 생성합니다. 팀원은 관리자가 발급한 계정으로 로그인하세요.</div><div><label>팀 이름</label><input id="team" placeholder="예: Ocean Operations Team"></div><div><label>이메일</label><input id="email" type="email" placeholder="name@company.com"></div><div><label>비밀번호 (10자 이상)</label><input id="password" type="password" placeholder="비밀번호"></div><div class="row"><button id="register">팀 생성 및 가입</button><button id="login" class="secondary">로그인</button></div><div id="authmsg" class="error"></div></section>
@@ -27,4 +31,22 @@ $('search').oninput=render;
 $('seed').onclick=async()=>{try{let r=await api('/admin/demo-seed',{method:'POST'});$('formmsg').textContent=r.notice+' ('+r.added+'척 등록)';await load()}catch(e){$('formmsg').textContent=e.message}};
 $('globalsearch').onclick=async()=>{try{let q=$('globalq').value.trim();if(!q)return;let rows=await api('/vessels/search?q='+encodeURIComponent(q));$('results').innerHTML=rows.map(v=>`<div style="padding:8px 0;border-bottom:1px solid #edf1f4"><b>${esc(v.name)}</b><div class="muted">${v.mmsi} · ${esc(v.vessel_type)}</div><button class="secondary" data-addm="${v.mmsi}" style="margin-top:5px">Fleet 등록</button></div>`).join('')||'<div class="muted">검색 결과 없음. 현재 DB에 등록된 선박만 검색됩니다.</div>';document.querySelectorAll('[data-addm]').forEach(b=>b.onclick=async()=>{let v=rows.find(x=>x.mmsi===b.dataset.addm);try{await api('/fleet',{method:'POST',body:JSON.stringify({mmsi:v.mmsi,name:v.name,imo:v.imo,vessel_type:v.vessel_type})});await load();b.textContent='등록됨'}catch(e){alert(e.message)}})}catch(e){$('results').textContent=e.message}};
 if(token)enter();
-</script></body></html>
+</script><div id="pwModal" class="hidden" style="position:fixed;inset:0;background:#00000066;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px"><div class="card stack" style="width:100%;max-width:380px"><div class="row"><b>비밀번호 변경</b><button id="closePw" class="secondary">닫기</button></div><input id="curPw" type="password" placeholder="현재 비밀번호"><input id="newPw" type="password" placeholder="새 비밀번호 (10자 이상)"><button id="savePw">변경하기</button><div id="pwMsg" class="muted"></div></div></div>
+<div style="text-align:center;padding:16px;font-size:12px"><a href="/privacy" target="_blank" style="color:#356078">개인정보 처리방침 및 면책 안내</a></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+window.addEventListener('DOMContentLoaded',()=>{
+  const ub=document.getElementById('userbar');
+  if(ub){const b=document.createElement('button');b.textContent='비밀번호 변경';b.className='secondary';b.style.marginRight='6px';b.onclick=()=>document.getElementById('pwModal').classList.remove('hidden');ub.prepend(b)}
+  document.getElementById('closePw').onclick=()=>document.getElementById('pwModal').classList.add('hidden');
+  document.getElementById('savePw').onclick=async()=>{
+    const m=document.getElementById('pwMsg');
+    try{
+      const d=await api('/auth/change-password',{method:'POST',body:JSON.stringify({current_password:document.getElementById('curPw').value,new_password:document.getElementById('newPw').value})});
+      m.className='ok';m.textContent=d.message;
+      setTimeout(()=>document.getElementById('pwModal').classList.add('hidden'),1200);
+    }catch(e){m.className='error';m.textContent=e.message}
+  };
+});
+</script>
+</body></html>
